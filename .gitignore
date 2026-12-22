@@ -24,3 +24,9 @@ venv/
 .~lock.*#
 Thumbs.db
 .DS_Store
+
+# Local model checkpoints and private report supplements
+models/
+supplements/*
+!supplements/manifest.example.json
+!supplements/澄川制造补充材料.pdf

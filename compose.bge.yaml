@@ -1,0 +1,29 @@
+# Opt in: docker compose -f compose.yaml -f compose.bge.yaml up -d --build
+# Use local, safetensors-only BAAI/bge-m3 and BAAI/bge-reranker-v2-m3 checkpoints.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    volumes:
+      - vector_records:/var/lib/postgresql/data
+  worker:
+    build:
+      context: .
+      args:
+        WITH_BGE: '1'
+    environment:
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HOME: /tmp/hf
+      FIN_EMBED_PATH: /models/bge-m3
+      FIN_RERANK_PATH: /models/bge-reranker-v2-m3
+      FIN_VECTOR_STORE: pgvector
+      FIN_MODEL_REVISION: ${FIN_MODEL_REVISION:-local-v1}
+    volumes:
+      - type: bind
+        source: ./models
+        target: /models
+        read_only: true
+        bind:
+          create_host_path: false
+volumes:
+  vector_records:

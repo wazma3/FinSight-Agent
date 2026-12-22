@@ -1,0 +1,36 @@
+name: FinSight checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run offline regression tests
+        run: |
+          python -B -m unittest -v
+          python -B -m research.evaluate
+      - name: Configure disposable database
+        run: |
+          umask 077
+          python -c "import secrets; print('POSTGRES_PASSWORD=' + secrets.token_hex(32))" > .env
+      - name: Build and verify Compose stack
+        run: |
+          docker compose config --quiet
+          docker compose -f compose.yaml -f compose.bge.yaml config --quiet
+          docker compose up -d --wait --wait-timeout 180 --build
+          docker compose exec -T api python -m research.smoke
+          docker compose run --rm --no-deps -T -v "$PWD/test_planner.py:/srv/test_planner.py:ro" -v "$PWD/test_retrieval.py:/srv/test_retrieval.py:ro" api python -m unittest -v test_planner test_retrieval
+      - name: Stop temporary CI services
+        if: always()
+        run: docker compose down --volumes --remove-orphans

@@ -112,7 +112,7 @@ def verify(db, rid, result):
             if not row:
                 return False
             cell = row[0]
-        locations[key] = f'{sheet}!{cell}' if cell else sheet
+        locations[key] = cell if '.pdf ·' in cell.lower() else (f'{sheet}!{cell}' if cell else sheet)
     refs = {tag.strip() for row in result['rows'] for tag in row[-1].split(',')}
     for line in result['lines']:
         citation = re.search(r'\[([FRT]\d+(?:, [FRT]\d+)*)\]$',line)
@@ -183,8 +183,12 @@ def _run(question, company, year, as_of, db, companies):
     trace.append({'metric':'指标查询','why':'经营归因','risk':'风险摘录'}[intent])
     if intent=='risk':
         trace.append('检索风险因素')
-        terms = [w for w in ['汇率','外币','原料','采购','客户','订单','交付','供应商'] if w in q]
-        hits = search(db, rid, '风险因素', terms or ['风险','可能','波动'], include_all=not terms)
+        from research.retrieval import risk_query,expand
+        terms,generic=risk_query(q,[company])
+        words=expand(terms)
+        if '利率' in words:
+            words=[w for w in words if w!='利率']+['市场利率','借款利率','贷款利率','浮动利率']
+        hits=search(db,rid,'风险因素',words,include_all=generic)
         if not hits:
             return stop('当前报告未检索到相应的风险原文。','partial')
         for i,(p,t) in enumerate(hits,1):

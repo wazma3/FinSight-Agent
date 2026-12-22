@@ -1,0 +1,63 @@
+name: finsight
+x-runtime: &runtime
+  build: .
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  environment:
+    PGHOST: db
+    PGPORT: '5432'
+    PGDATABASE: finsight
+    PGUSER: finsight
+    PGPASSWORD: ${POSTGRES_PASSWORD:?Run start-services.ps1 or set POSTGRES_PASSWORD first}
+    FIN_MODEL: ${FIN_MODEL:-}
+    FIN_BASE_URL: ${FIN_BASE_URL:-}
+    FIN_API_KEY: ${FIN_API_KEY:-}
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: finsight
+      POSTGRES_USER: finsight
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
+    volumes:
+      - records:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U finsight -d finsight']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    <<: *runtime
+    ports: ['127.0.0.1:8766:8000']
+    volumes:
+      - type: bind
+        source: ./supplements
+        target: /srv/supplements
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./模拟财报模板.xlsx
+        target: /srv/模拟财报模板.xlsx
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ['CMD', 'python', '-m', 'research.smoke', '--health']
+      start_period: 12s
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  worker:
+    <<: *runtime
+    command: ['python', '-m', 'research.worker']
+volumes:
+  records:

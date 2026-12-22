@@ -1,0 +1,7 @@
+**
+!requirements.txt
+!ingest.py
+!agent.py
+!research/
+!research/*.py
+!research/desk.html
