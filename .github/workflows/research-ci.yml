@@ -30,7 +30,7 @@ jobs:
           docker compose -f compose.yaml -f compose.bge.yaml config --quiet
           docker compose up -d --wait --wait-timeout 180 --build
           docker compose exec -T api python -m research.smoke
-          docker compose run --rm --no-deps -T -v "$PWD/test_planner.py:/srv/test_planner.py:ro" -v "$PWD/test_retrieval.py:/srv/test_retrieval.py:ro" api python -m unittest -v test_planner test_retrieval
+          docker compose run --rm --no-deps -T -v "$PWD/test_planner.py:/srv/test_planner.py:ro" -v "$PWD/test_retrieval.py:/srv/test_retrieval.py:ro" -v "$PWD/test_team.py:/srv/test_team.py:ro" -v "$PWD/test_context.py:/srv/test_context.py:ro" api python -m unittest -v test_planner test_retrieval test_team test_context
       - name: Stop temporary CI services
         if: always()
         run: docker compose down --volumes --remove-orphans

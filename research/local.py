@@ -3,7 +3,8 @@ import json
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
+import re
 import webbrowser
 
 from agent import ask
@@ -42,8 +43,17 @@ class Desk(BaseHTTPRequestHandler):
                 return self.respond(s.info())
             if path=='/v1/runs':
                 return self.respond(s.recent())
+            if path=='/v1/profiles':
+                return self.respond(s.tracked())
+            if path=='/v1/profile':
+                names=parse_qs(urlsplit(self.path).query).get('company',[])
+                if len(names)!=1:
+                    raise ValueError('请选择一家企业')
+                return self.respond(s.profile(names[0]))
             if path.startswith('/v1/runs/'):
                 key=path.split('/')[3]
+                if path==f'/v1/runs/{key}/thread':
+                    return self.respond(s.thread(key))
                 task=s.get(key)
                 if path==f'/v1/runs/{key}':
                     return self.respond(task)
@@ -63,6 +73,14 @@ class Desk(BaseHTTPRequestHandler):
             if path=='/v1/runs':
                 key=s.submit(data,self.headers.get('Idempotency-Key'),self.headers.get('X-Revision'))
                 return self.respond({'id':key},202)
+            if path=='/v1/notes':
+                return self.respond(s.save_note(data))
+            match=re.fullmatch(r'/v1/runs/([a-f0-9]{32})/(preview|follow)',path)
+            if match:
+                key,action=match.groups()
+                if action=='preview':
+                    return self.respond(s.follow(key,data,preview=True))
+                return self.respond({'id':s.follow(key,data,self.headers.get('Idempotency-Key'))},202)
             if path=='/v1/ask':
                 revision,entries=s.current()
                 if not isinstance(data.get('question'),str) or not isinstance(data.get('company'),str) or type(data.get('year')) is not int or not isinstance(data.get('as_of'),str):

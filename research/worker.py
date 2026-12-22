@@ -3,6 +3,7 @@ import logging
 import os
 import time
 from research import vectors
+from research.context import summarize
 from research.engine import run, graph
 from research.store import Store
 
@@ -13,7 +14,14 @@ def tick(store,runtime='python'):
     if not job:
         return False
     try:
-        result=run(job['request'],job['snapshot'],job['revision'],runtime)
+        context=job.get('context')
+        result=run(job['request'],job['snapshot'],job['revision'],runtime,followup=context is not None)
+        if context:
+            summarize(result)
+            result['execution']['max_model_calls']=0
+            result['context']=context
+            result['version']='research-v5.0'
+            result['trace'].insert(0,f"追问第 {context['turn']} 轮：{context['reason']}，沿用原批次与截止日")
     except Exception as exc:
         logging.error('job=%s failed type=%s',job['id'],type(exc).__name__)
         store.finish(job,error='任务未通过计算或证据校验，请核对模板和服务日志')

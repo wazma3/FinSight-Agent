@@ -6,35 +6,40 @@
 *{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.65 'Microsoft YaHei','PingFang SC',sans-serif;font-variant-numeric:tabular-nums}main,header{width:min(1360px,94%);margin:auto}header,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:18px 0 12px;border-bottom:3px solid var(--ink)}header strong{font:700 29px Georgia,serif;letter-spacing:-1px}header b{font-size:19px}small,.dim,label,summary{color:var(--muted);font-size:14px}header small{margin-left:auto;color:var(--amber)}.bar{padding:10px 0}.bar span{margin-right:auto}.split{display:grid;grid-template-columns:260px minmax(0,1fr);gap:30px;border-top:1px solid var(--line);padding:22px 0 60px}aside{background:var(--paper);padding:18px;align-self:start}h1{font-size:24px;line-height:1.35;margin:5px 0}h2{font-size:18px;margin:0 0 10px}p{margin:7px 0;overflow-wrap:anywhere}input,select,button,textarea,a{font:inherit;color:inherit}input,select,textarea,button{padding:7px 10px;background:white;border:1px solid #9db4be;border-radius:4px;max-width:100%}input:not([type=checkbox]),textarea,select{width:100%;margin:4px 0 9px;color:var(--ink)}textarea{resize:vertical;min-height:75px}label{display:block}input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;vertical-align:middle;margin:0 9px 2px 0}#companies{margin-bottom:14px;max-height:215px;overflow:auto}#companies label{color:var(--ink);font-size:15px;padding:4px 0}button,a,summary{cursor:pointer;color:var(--green);font-weight:bold}button:hover{background:#e2f1ee}button:disabled{opacity:.55;cursor:wait}#run{background:var(--green);color:white;border-color:var(--green);width:100%;padding:10px}#msg{color:var(--amber);margin:0 0 10px;overflow-wrap:anywhere}#notice{font-size:13px;margin:6px 0 12px}#history{max-height:370px;overflow:auto}#history button{font-weight:400;text-align:left;border:none;border-top:1px solid var(--line);border-radius:0;background:transparent;width:100%;padding:9px 0;overflow-wrap:anywhere}#history button:hover{text-decoration:underline}#history small{display:block;font-size:12px}.summary{font-size:18px;line-height:1.7;border-left:4px solid var(--green);padding:12px 16px;background:#edf7f4;overflow-wrap:anywhere}.subline{font-size:14px;color:var(--muted);margin:8px 0 16px}.actions{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;margin:15px 0}th,td{text-align:right;border-bottom:1px solid var(--line);padding:9px 12px}th:first-child,td:first-child{text-align:left}th{background:var(--ink);color:white}td small{display:block}tr:last-child td{background:var(--paper);font-weight:bold}article{padding:16px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}article h2{margin-bottom:3px}.warn{color:var(--amber)}details{margin-top:9px}summary{color:var(--green)}blockquote{margin:10px 0;padding:6px 13px;border-left:3px solid #9ab6bf;overflow-wrap:anywhere}blockquote small{display:block}#panel{min-width:0}#panel>:first-child{margin-top:0}#intro{max-width:700px;padding:12px 0}#intro li{margin:13px 0}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #b46320;outline-offset:3px}hr{border:none;border-top:1px solid var(--line);margin:20px 0}
 @media(max-width:800px){.split{display:flex;flex-direction:column;gap:20px}aside,#panel{width:100%}header small{margin:0}#companies{display:flex;gap:8px 16px;flex-wrap:wrap}#history{max-height:135px}h1{font-size:21px}.summary{font-size:16px}.bar{gap:6px}.bar span{font-size:13px}th,td{padding:8px}}
 .trail{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0;padding:12px 0}.trail summary{font-size:15px}.trail ol{padding:0;list-style:none;margin:10px 0 0}.trail li{display:grid;grid-template-columns: minmax(150px,1fr) 1.5fr 1fr;gap:12px;padding:8px 0;align-items:start;border-top:1px solid var(--line);overflow-wrap:anywhere}.trail li small{display:block}.trail li>span:last-child{text-align:right}.trail b{font-weight:600}.trail .warn{font-size:14px}.examples{display:flex;flex-direction:column;align-items:stretch}.examples button{font-size:13px;border:0;background:transparent;text-align:left;padding:4px 0;text-decoration:underline;text-underline-offset:3px}.trail li:last-child{padding-bottom:0}@media(max-width:680px){.trail li{grid-template-columns:1fr 1fr;gap:4px}.trail li>span:nth-child(2){grid-row:2;grid-column:1/-1}.trail li>span:last-child{grid-row:1;grid-column:2}}
+.ledger{margin:18px 0 0;border-top:2px solid var(--ink);padding:10px 0 0}.ledger summary{font-size:16px}.ledger ol{padding:0;list-style:none;margin:10px 0 0}.ledger li{border-top:1px solid var(--line);display:grid;grid-template-columns:66px minmax(0,1fr);padding:6px 0;align-items:start}.ledger .stage{color:var(--muted);font-size:14px;padding-top:4px}.ledger .duo{color:var(--green);font-weight:bold}.ledger .lane{display:grid;grid-template-columns:80px minmax(0,1fr) 64px;gap:8px;align-items:baseline;padding:3px 0 3px 12px;border-left:2px solid var(--line);overflow-wrap:anywhere}.ledger .duo+div .lane{border-color:var(--green)}.lane span small{display:block}.lane>small{text-align:right}.lane .warn{color:var(--amber)}
+@media(max-width:680px){.ledger li{grid-template-columns:45px minmax(0,1fr)}.ledger .lane{grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;padding-left:9px}.lane span{grid-row:2;grid-column:1/-1}.ledger .stage{font-size:13px}}
+.exchange{border-bottom:1px solid var(--line);margin:16px 0;padding:0 0 14px}.exchange textarea{min-height:54px;margin-bottom:0}.exchange h2{margin:0}.exchange .compose{display:grid;grid-template-columns:1fr auto;align-items:end;gap:12px}.exchange .compose button{min-height:54px;background:var(--ink);color:white}.links{display:flex;flex-wrap:wrap;gap:3px 14px;margin:6px 0}.links button,.jump{border:0;background:transparent;padding:2px 0;font-weight:400;text-decoration:underline;text-underline-offset:3px;font-size:14px;text-align:left;overflow-wrap:anywhere}.context{border-left:3px solid var(--green);padding:6px 12px;margin:8px 0;background:var(--paper);overflow-wrap:anywhere}.context p{margin:2px 0}.turns button,.archive button.entry{border:none;border-bottom:1px solid var(--line);border-radius:0;padding:7px 0;display:block;width:100%;text-align:left;overflow-wrap:anywhere;white-space:normal}.turns button[aria-current]{color:var(--ink);font-weight:bold;background:var(--paper)}.turns small,.archive small{display:block;font-weight:400}.archive{padding:8px 0;max-width:780px}.archive textarea{min-height:85px}.archive h2{margin-top:24px}.archive .entry{color:var(--ink);font-weight:500}.archive .entry b{color:var(--green)}.archive input,.archive textarea{max-width:100%}.archive label{font-weight:bold}.archive .actions{margin:6px 0}.archive .actions button:first-child{background:var(--green);color:white}.navline{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.navline h2{margin-right:auto}.navline .jump{font-weight:400}.memory-nav{padding:10px 0 0}#profileSelect{margin-bottom:2px}.archive .entry span{display:block}.exchange small{overflow-wrap:anywhere}.exchange .warn:empty{display:none}
+@media(max-width:600px){.exchange .compose{grid-template-columns:1fr;gap:4px}.exchange .compose button{min-height:40px}.links{gap:4px 10px}.archive h1{font-size:21px}}
 </style></head>
 <body><header><strong>FinSight</strong><b>财报比较</b><small>模拟年报 · 单用户演示，不提供交易建议</small></header>
 <main><div class="bar"><span class="dim" id="batch">读取工作簿…</span><button type="button" id="reload">重新导入财报</button></div><div role="status" id="msg"></div>
 <div class="split"><aside><form id="builder"><h2>选择 2–6 家企业</h2><div id="companies"></div>
 <label>报告年度<select id="year" required></select></label><label>信息截止日<input type="date" id="date" required></label>
-<label>任务类型<select id="focus"><option value="full">综合比较</option><option value="margin">毛利率比较</option><option value="risk">风险摘录</option><option value="agent">多轮投研 · 按结果补查</option><option value="auto">单次问题分类</option></select></label>
-<label id="qbox" hidden>比较问题<textarea id="question" maxlength="240">哪些企业增收不增利，年报怎么解释？</textarea></label><div class="examples" id="examples" hidden></div><div class="dim" id="notice"></div>
-<button id="run" disabled>生成对比报告</button></form><hr><h2>最近任务</h2><div id="history"></div></aside>
-<section id="panel" aria-live="polite"><div id="intro"><h1>同一截止日，比较多家公司的经营表现</h1><p>先选企业和报告期，再生成报告。新报告按提交时的数据计算，历史报告保留原始批次。</p><ol><li>选择“多轮投研”，试问“哪些企业增收不增利，年报怎么解释？”</li><li>展开工具记录，核对每轮查了哪些企业、哪些结论还缺证据。</li><li>把截止日改到披露日前，再看系统如何处理不可比数据。</li></ol></div></section></div></main>
+<label>任务类型<select id="focus"><option value="full">综合比较</option><option value="margin">毛利率比较</option><option value="risk">风险摘录</option><option value="team" selected>协作投研 · 分工复核</option><option value="agent">多轮投研 · 按结果补查</option><option value="auto">单次问题分类</option></select></label>
+<label id="qbox" hidden>比较问题<textarea id="question" maxlength="240">哪些企业增收不增利？</textarea></label><div class="examples" id="examples" hidden></div><div class="dim" id="notice"></div>
+<button id="run" disabled>生成对比报告</button></form><hr><h2>企业研究档案</h2><label>查看历史与关注备注<select id="profileSelect"></select></label><button class="jump" type="button" id="archive">打开档案</button><div class="links" id="tracked"></div><hr><h2>最近任务</h2><div id="history"></div></aside>
+<section id="panel" aria-live="polite"><div id="intro"><h1>从财报筛选到连续追问</h1><p>先选企业和报告期，再生成报告。新报告按提交时的数据计算，历史报告保留原始批次。</p><ol><li>选择“协作投研”，先问“哪些企业增收不增利？”</li><li>在报告下追问“它们有什么汇率风险？”，核对解析出的企业后再生成。</li><li>再问“其余企业呢？”。下次从最近任务或企业档案打开报告，就能接着问。</li></ol></div></section></div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),panel=$('panel');
-const labels={full:'综合比较',margin:'毛利率比较',risk:'风险摘录',auto:'单次问题分类',agent:'多轮投研'};
+const labels={full:'综合比较',margin:'毛利率比较',risk:'风险摘录',auto:'单次问题分类',agent:'多轮投研',team:'协作投研'};
 const states={queued:'等待执行',running:'计算中',failed:'失败',done:'完成'};
 const el=(parent,tag,txt='',cls='')=>{let e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;parent.appendChild(e);return e};
-let meta,timer,seq=0;
+let meta,timer,seq=0,dirty=false;
 const message=t=>$('msg').textContent=t;
 const moment=t=>new Date(t*1000).toLocaleString('zh-CN',{hour12:false});
 async function api(url,data,headers={}){
  const res=await fetch(url,data===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)});
  const body=await res.json();if(!res.ok)throw Error(typeof body.detail==='string'?body.detail:'请核对输入参数和服务状态');return body;
 }
-const examples=['哪些企业增收不增利，年报怎么解释？','谁的毛利率更高？','比较各家外汇敞口风险','比较供应链风险','比较经营表现和风险'];
+const examples=['哪些企业增收不增利，它们有什么风险？','哪些企业增收不增利，年报怎么解释？','谁的毛利率更高？','比较各家外汇敞口风险','比较供应链风险','比较经营表现和风险'];
 for(const q of examples){const b=el($('examples'),'button',q);b.type='button';b.onclick=()=>{$('question').value=q;$('question').focus()}}
 function notice(){
- const mode=$('focus').value,custom=['auto','agent'].includes(mode);
- $('qbox').hidden=!custom;$('question').required=custom;$('examples').hidden=mode!=='agent';
+ const mode=$('focus').value,custom=['auto','agent','team'].includes(mode);
+ $('qbox').hidden=!custom;$('question').required=custom;$('examples').hidden=!['team','agent'].includes(mode);
  let note='使用固定流程，不调用外部模型。';
  if(custom)note=meta?.model?(mode==='agent'?'发送问题及命中数量等状态给已配置模型，最多 4 轮。不会附带财报原文或金额。请勿在问题里填敏感内容。':'仅发送问题文本给已配置模型，请勿填敏感内容。'):'本地规则模式，问题不外发。';
+ if(mode==='team')note='程序负责分工、核算和复核，经营解释缺证时最多补查一次。'+(meta?.model?'仅经营检索选题时向已配置模型发送替换所选公司名后的问题与命中统计，最多 2 次，不附财报。请勿填写敏感信息。':'本地运行，问题不外发。');
  $('notice').textContent=note;
 }
 $('focus').onchange=notice;
@@ -48,14 +53,129 @@ async function init(reload=false){
  $('companies').replaceChildren();meta.companies.forEach((c,i)=>{const label=el($('companies'),'label'),b=el(label,'input');b.type='checkbox';b.value=c;b.checked=old.length?old.includes(c):i<3;label.append(document.createTextNode(c))});
  $('year').replaceChildren();for(const y of meta.years)el($('year'),'option',String(y));if(meta.years.includes(Number(year)))$('year').value=year;
  if(!$('date').value)$('date').value=new Date(Date.now()+28800000).toISOString().slice(0,10);
- notice();message(reload?'已重新导入。当前显示的历史报告不会自动改写。':'');await historyList();
+ await tracked();notice();message(reload?'已重新导入。当前显示的历史报告不会自动改写。':'');await historyList();
  }catch(e){message(e.message)}finally{$('run').disabled=!meta;$('reload').disabled=false}
 }
 $('reload').onclick=()=>init(true);
 async function historyList(){
  const list=await api('/v1/runs');$('history').replaceChildren();
  if(!list.length)el($('history'),'small','尚未提交任务。');
- for(const row of list){const b=el($('history'),'button',`${row.request.year} · ${labels[row.request.focus]} · ${states[row.state]}`);el(b,'small',row.request.companies.join('、'));el(b,'small',moment(row.created));b.onclick=()=>load(row.id)}
+ for(const row of list){const b=el($('history'),'button',`${row.request.year} · ${labels[row.request.focus]} · ${states[row.state]}`);el(b,'small',row.request.companies.join('、'));if(row.request.question)el(b,'small',row.request.question);el(b,'small',moment(row.created));b.onclick=()=>load(row.id)}
+}
+function jump(parent,text,action){const b=el(parent,'button',text,'jump');b.type='button';b.onclick=action;return b}
+function canLeave(){if(dirty&&!confirm('关注备注尚未保存，确定放弃修改吗？'))return false;dirty=false;return true}
+async function tracked(){
+ const names=await api('/v1/profiles'),sel=$('profileSelect'),old=sel.value;
+ const all=[...new Set([...meta.companies,...names])];sel.replaceChildren();
+ for(const c of all)el(sel,'option',c);if(all.includes(old))sel.value=old;
+ const box=$('tracked');box.replaceChildren();if(names.length)el(box,'small','已关注');
+ for(const c of names)jump(box,c,()=>profile(c));
+}
+$('archive').onclick=()=>profile($('profileSelect').value);
+async function profile(company,back){
+ if(!canLeave())return;
+ const n=++seq;clearTimeout(timer);message('');panel.replaceChildren();el(panel,'p','正在读取研究档案…');
+ try{
+ const p=await api('/v1/profile?company='+encodeURIComponent(company));if(n!==seq)return;
+ panel.replaceChildren();const a=el(panel,'section','','archive');
+ if(back)jump(a,'返回原报告',()=>load(back));
+ el(a,'h1',p.company+' · 研究档案');el(a,'p','最近 20 份已完成报告。不同批次和披露日的数字分开列示，打开原报告可核对依据。','dim');
+ const label=el(a,'label','关注备注（仅保存在当前服务，不作为证据）'),note=el(label,'textarea');
+ note.maxLength=500;note.value=p.note;note.placeholder='例如：重点跟踪外币结算和回款。';note.oninput=()=>{dirty=note.value!==p.note};
+ const actions=el(a,'div','','actions'),save=el(actions,'button','保存并关注'),drop=el(actions,'button','删除备注并取消关注');
+ drop.hidden=!p.stamp;const status=el(a,'small',p.updated?'上次修改：'+moment(p.updated):'最多 500 字。备注不会发给模型，也不会进入报告。');
+ async function write(remove){
+   if(remove&&!confirm('删除这家企业的关注备注？历史研究报告仍会保留。'))return;
+   if(!remove&&!note.value.trim()){status.textContent='请填写备注，或使用取消关注按钮。';return}
+   save.disabled=drop.disabled=note.disabled=true;
+   try{
+     const saved=await api('/v1/notes',{company,note:remove?'':note.value.trim(),stamp:p.stamp});
+     if(n===seq){dirty=false;note.value=p.note=saved.note;p.stamp=saved.stamp;drop.hidden=!p.stamp;status.textContent=remove?'备注已删除，历史报告保留。':'已保存，重新打开服务后仍可查看。'}
+     await tracked();
+   }catch(e){status.textContent=e.message;status.className='warn'}finally{save.disabled=drop.disabled=note.disabled=false}
+ }
+ save.onclick=()=>write(false);drop.onclick=()=>write(true);
+ el(a,'h2','历史研究记录');if(!p.entries.length)el(a,'p','暂无研究记录。选中这家企业生成第一份报告。','dim');
+ for(const row of p.entries){
+   const b=el(a,'button','','entry');b.onclick=()=>load(row.id);
+   el(b,'b',`${row.year} 年报 · ${labels[row.mode]} · 截至 ${row.as_of}`);
+   const facts=[];if(row.margin)facts.push('毛利率 '+row.margin.current+'（'+row.margin.change+'）');
+   if(row.risks.length)facts.push('风险依据 '+row.risks.join('、'));
+   if(row.gaps.length)facts.push('存在缺口：'+row.gaps.join('；'));
+   el(b,'span',facts.join(' ｜ ')||'打开报告查看本轮核查范围');
+   el(b,'small',`${row.disclosed?row.disclosed+' 披露 · '+row.version:'无可用年报'} ｜ 批次 ${row.revision.slice(0,10)} ｜ ${moment(row.created)}`);
+ }
+ }catch(e){if(n===seq){panel.replaceChildren();el(panel,'p',e.message,'warn')}}
+}
+async function thread(box,id){
+ const view=seq;try{
+   const t=await api(`/v1/runs/${id}/thread`);if(view!==seq)return;
+   if(t.path.length===1&&!t.children.length)return;
+   const d=el(box,'details','','turns');el(d,'summary',`对话路径 · 第 ${t.path.length} 轮`+(t.children.length?`，后续分支 ${t.children.length} 条`:''));
+   function line(row){
+     const b=el(d,'button',`第 ${row.turn} 轮　${row.question||labels[row.focus]}`);
+     el(b,'small',`${row.year} 年 · ${row.companies.join('、')} · ${states[row.state]}`);
+     if(row.id===id)b.setAttribute('aria-current','step');b.onclick=()=>load(row.id);
+   }
+   t.path.forEach(line);if(t.children.length){el(d,'small','从本轮发起的后续追问（最近 25 条）');t.children.forEach(line)}
+ }catch(e){if(view===seq)el(box,'small','暂时无法读取对话路径：'+e.message,'warn')}
+}
+function exchange(task){
+ const r=task.result,base=`/v1/runs/${task.id}`,box=el(panel,'section','','exchange');
+ const nav=el(box,'div','','navline');el(nav,'h2','接着这份报告问');
+ if(r.context)jump(nav,'查看上轮报告',()=>load(r.context.parent));
+ const trail=el(box,'div');thread(trail,task.id);
+ const detail=el(box,'small',`默认沿用 ${r.request.year} 年报和截止日 ${r.request.as_of}。追问不调用外部模型。`);
+ if(r.revision!==meta.revision){detail.textContent+=' 这是历史批次，追问不会切换到新数据。';detail.className='warn'}
+ const form=el(box,'form','','compose'),q=el(form,'textarea');q.setAttribute('aria-label','追问内容');q.rows=2;q.maxLength=240;q.required=true;
+ q.placeholder='例如：它们有什么汇率风险？';const send=el(form,'button','核对范围');send.type='submit';
+ const links=el(box,'div','','links'),out=el(box,'div');let ready='',token='',v=0;
+ function reset(){v++;ready='';token='';send.disabled=false;out.replaceChildren();send.textContent='核对范围'}
+ q.oninput=reset;
+ const prompts=[r.request.companies.length===1?'它有什么汇率风险？':'它们有什么汇率风险？','全组毛利率呢？','上一年呢？'];
+ if(r.context?.screen||/增收不增利/.test(r.request.question))prompts.splice(1,0,r.mode==='risk'?'其余企业呢？':'其余企业有什么风险？');
+ for(const text of prompts)jump(links,text,()=>{q.value=text;reset();q.focus()});
+ form.onsubmit=async e=>{
+   e.preventDefault();const text=q.value.trim(),rev=++v,view=seq;if(!text)return;
+   send.disabled=true;out.replaceChildren();
+   try{
+     if(ready!==text){
+       const x=await api(base+'/preview',{question:text});if(rev!==v||view!==seq)return;
+       const c=el(out,'div','','context');el(c,'b',`${x.reason}：${x.request.companies.join('、')}`);
+       el(c,'p',`${x.request.year} 年报 · 截至 ${x.request.as_of} · 批次 ${x.revision.slice(0,10)}`);
+       el(c,'p',(x.inherited_topic?'沿用主题：':'研究主题：')+x.request.question);
+       ready=text;token=crypto.randomUUID();send.textContent='确认并追问';
+     }else{
+       q.disabled=true;for(const b of links.children)b.disabled=true;const row=await api(base+'/follow',{question:text},{'Idempotency-Key':token});
+       if(rev===v&&view===seq)await load(row.id);
+     }
+   }catch(err){if(rev===v)el(out,'p',err.message,'warn')}finally{if(rev===v){send.disabled=false;q.disabled=false;for(const b of links.children)b.disabled=false}}
+ };
+}
+function teamTrail(r){
+ const c=r.collaboration;if(!c)return;
+ const byTag=new Map(r.items.map(i=>[i.tag,i.company]));
+ const names=tags=>tags.map(t=>byTag.get(t)||t).join('、');
+ const d=el(panel,'details','','ledger');d.open=true;
+ el(d,'summary',`分工与复核 · ${c.review_rounds} 轮复核，${c.checks} 项指标，保留 ${c.citations} 条依据`);
+ const phases=new Map();
+ for(const row of c.timeline){if(!phases.has(row.phase))phases.set(row.phase,[]);phases.get(row.phase).push(row)}
+ const list=el(d,'ol');
+ for(const [phase,rows] of phases){
+   const li=el(list,'li'),parallel=rows.length>1;
+   el(li,'span',`${phase+1}${parallel?' 并行':''}`,parallel?'stage duo':'stage');
+   const group=el(li,'div');
+   for(const row of rows){
+     const lane=el(group,'div','','lane'),retry=row.after.includes('critic')&&row.role==='research';
+     el(lane,'b',retry?'经营补查':row.label);
+     const text=el(lane,'span',row.detail,row.status==='ok'?'':'warn');
+     if(row.retry_targets?.length)el(text,'small','待补查：'+names(row.retry_targets),'warn');
+     if(['research','finance','risk'].includes(row.role)){
+       el(text,'small',names(row.companies));el(lane,'small',`${row.ms} ms`);
+     }
+   }
+ }
+ for(const x of c.conflicts)el(d,'p',`${byTag.get(x.tag)} · 第 ${x.page} 页，${x.cell}：${x.reason}`,'warn');
 }
 function auditTrail(r){
  const a=r.execution;if(!a)return;
@@ -63,7 +183,7 @@ function auditTrail(r){
  const names=new Map(r.items.map(i=>[i.tag,i.company]));
  const showNames=tags=>tags.map(t=>names.get(t)||t).join('、');
  const d=el(panel,'details','','trail');d.open=r.request.focus==='agent';
- el(d,'summary',`工具记录 · ${labels[a.strategy]||a.strategy} · ${a.steps.length} 步`+(r.request.focus==='agent'?` · 模型请求 ${a.model_calls} 次`:''));
+ el(d,'summary',`工具记录 · ${labels[a.strategy]||a.strategy} · ${a.steps.length} 步`+(['team','agent'].includes(r.request.focus)?` · 模型请求 ${a.model_calls} 次`:''));
  if(a.fallback)el(d,'p',a.fallback,'warn');
  for(const n of a.notices||[])el(d,'p',n,'warn');
  if(a.retrieval?.length)el(d,'p','检索方式：'+a.retrieval.join('；'),'dim');
@@ -89,12 +209,14 @@ function sourceQuote(a,item,e){
  if(e.source)el(detail,'small','PDF 指纹：'+e.source.sha256.slice(0,12));
 }
 function render(task){
- const r=task.result,q=r.request;panel.replaceChildren();el(panel,'h1',`${q.year} 年度 · ${q.focus==='agent'?'多轮投研':labels[r.mode]}`);
+ const r=task.result,q=r.request;panel.replaceChildren();el(panel,'h1',`${q.year} 年度 · ${['team','agent'].includes(q.focus)?labels[q.focus]:labels[r.mode]}`);
  el(panel,'p',`截至 ${q.as_of} ｜ 批次 ${r.revision.slice(0,10)} ｜ ${moment(task.created)} ｜ ${r.status==='partial'?'部分证据缺失':'核对完成'}`,'subline');
  const actions=el(panel,'div','','actions'),link=el(actions,'a','下载报告');link.href=`/v1/runs/${task.id}/report`;
- const redo=el(actions,'button','原条件用最新批次重跑');redo.onclick=()=>{if(meta.model&&['agent','auto'].includes(q.focus)&&!confirm('重跑会按当前配置发送该问题给模型服务。是否继续？'))return;submit(q,redo)};
- if(q.question)el(panel,'p',q.question);el(panel,'div',r.summary,'summary');
- auditTrail(r);
+ if(q.companies.length>1){const redo=el(actions,'button',r.context?'按本轮企业和主题新建研究':'原条件用最新批次重跑');redo.onclick=()=>{if(meta.model&&['agent','auto','team'].includes(q.focus)&&!confirm('重跑会按当前配置发送该问题给模型服务。是否继续？'))return;submit(q,redo)};}
+ if(r.context){el(panel,'p',`第 ${r.context.turn} 轮 · ${r.context.original}`);el(panel,'p',`${r.context.reason}：${q.companies.join('、')} ｜ 研究主题：${q.question}`,'subline')}
+ else if(q.question)el(panel,'p',q.question);
+ el(panel,'div',r.summary,'summary');exchange(task);
+ teamTrail(r);auditTrail(r);
  if(r.mode!=='risk'){
  const table=el(el(panel,'div','','scroll'),'table'),head=table.createTHead().insertRow();el(head,'th','指标 / 下行为同比变化');for(const i of r.items)el(head,'th',i.company);
  const body=table.createTBody();for(const name of ['营业收入','营业成本','毛利','归母净利润','毛利率']){
@@ -102,24 +224,24 @@ function render(task){
  const tr=body.insertRow();el(tr,'td',name);for(const i of r.items){const m=i.metrics[name],td=el(tr,'td',m?m.current:'无可用数据');if(m){el(td,'small',m.change);td.title=`上期 ${m.previous} · ${m.refs.join(', ')}`}}}
  }
  el(panel,'p',r.warning,'subline');
- for(const item of r.items){const a=el(panel,'article');el(a,'h2',item.company);if(item.disclosed)el(a,'small',`${item.sheet} · ${item.version} · ${item.disclosed} 披露`);
+ for(const item of r.items){const a=el(panel,'article');const heading=el(a,'div','','navline');el(heading,'h2',item.company);jump(heading,'企业档案',()=>profile(item.company,task.id));if(item.disclosed)el(a,'small',`${item.sheet} · ${item.version} · ${item.disclosed} 披露`);
  for(const line of item.notes)el(a,'p',line);for(const gap of item.gaps)el(a,'p','缺口：'+gap,'warn');
  const sources=item.evidence.filter(e=>!e.id.includes('-F'));for(const e of sources)sourceQuote(a,item,e);
  const facts=item.evidence.filter(e=>e.id.includes('-F'));if(facts.length){const d=el(a,'details');el(d,'summary','核对原表数值与单元格');for(const e of facts)el(d,'p',`[${e.id}] ${e.section}：${e.text}（${item.sheet}!${e.cell}，模拟第 ${e.page} 页）`)} }
  const d=el(panel,'details');el(d,'summary',`回放执行步骤 · ${r.runtime} · ${r.version}`);const ol=el(d,'ol');for(const line of r.trace)el(ol,'li',line);
  el(panel,'p','毛利率 =（营业收入 − 营业成本）÷ 营业收入；收入非正不计毛利率，金额基数非正只比较差额。','dim');
 }
-async function load(id,n=++seq,polls=0){
- clearTimeout(timer);
+async function load(id,n,polls=0){
+ if(n===undefined){if(!canLeave())return;n=++seq}if(n!==seq)return;clearTimeout(timer);message('');
  try{const task=await api(`/v1/runs/${id}`);if(n!==seq)return;
- if(task.state==='done')render(task);else{panel.replaceChildren();el(panel,'h1',states[task.state]);el(panel,'p',task.error||`任务 ${id.slice(0,10)} · 尝试 ${task.attempts} 次`);if(task.state!=='failed'){if(polls<60)timer=setTimeout(()=>load(id,n,polls+1),1100);else el(panel,'p','等待超过一分钟。请检查 Worker 日志，稍后点击历史任务重试查看。')}}
+ if(task.state==='done')render(task);else{panel.replaceChildren();el(panel,'h1',states[task.state]);el(panel,'p',task.error||`任务 ${id.slice(0,10)} · 尝试 ${task.attempts} 次`);if(task.state==='failed'){thread(panel,id)}else{if(polls<60)timer=setTimeout(()=>load(id,n,polls+1),1100);else el(panel,'p','等待超过一分钟。请检查 Worker 日志，稍后点击历史任务重试查看。')}}
  if(polls===0||task.state==='done'||task.state==='failed')await historyList();
  }catch(e){message(e.message)}
 }
 async function submit(data,b){
- b.disabled=true;message('');const n=++seq;clearTimeout(timer);
+ if(!canLeave())return;b.disabled=true;message('');const n=++seq;clearTimeout(timer);
  try{const row=await api('/v1/runs',data,{'X-Revision':meta.revision,'Idempotency-Key':crypto.randomUUID()});if(n===seq)await load(row.id,n)}catch(e){message(e.message)}finally{b.disabled=false}
 }
-$('builder').onsubmit=e=>{e.preventDefault();const companies=selected();if(companies.length<2||companies.length>6){message('请选择 2 至 6 家企业');return}const focus=$('focus').value;submit({companies,year:Number($('year').value),as_of:$('date').value,focus,question:['auto','agent'].includes(focus)?$('question').value.trim():''},$('run'))};
+$('builder').onsubmit=e=>{e.preventDefault();const companies=selected();if(companies.length<2||companies.length>6){message('请选择 2 至 6 家企业');return}const focus=$('focus').value;submit({companies,year:Number($('year').value),as_of:$('date').value,focus,question:['auto','agent','team'].includes(focus)?$('question').value.trim():''},$('run'))};
 init();
 </script></body></html>

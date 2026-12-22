@@ -17,11 +17,11 @@ FOCUS = {'full': '综合比较', 'margin': '毛利率比较', 'risk': '风险摘
 VERSION = 'research-v3.0'
 
 
-def validate(data, companies):
+def validate(data, companies, *, followup=False):
     if not isinstance(data, dict) or set(data) - {'companies','year','as_of','focus','question'}:
         raise ValueError('参数不符合投研任务格式')
     names = data.get('companies')
-    if not isinstance(names,list) or not 2 <= len(names) <= 6 or not all(isinstance(n,str) and n in companies for n in names):
+    if not isinstance(names,list) or not (1 if followup else 2) <= len(names) <= 6 or not all(isinstance(n,str) and n in companies for n in names):
         raise ValueError('请选择模板中 2 至 6 家企业')
     if len(set(names)) != len(names):
         raise ValueError('比较对象不能重复')
@@ -37,17 +37,17 @@ def validate(data, companies):
         raise ValueError('截止日无效') from None
     focus = data.get('focus','full')
     q = data.get('question','')
-    if not isinstance(focus,str) or focus not in (*FOCUS,'auto','agent') or not isinstance(q,str) or len(q)>240:
+    if not isinstance(focus,str) or focus not in (*FOCUS,'auto','agent','team') or not isinstance(q,str) or len(q)>240:
         raise ValueError('任务类型错误或问题过长')
-    if focus not in ('agent','auto') and q.strip():
-        raise ValueError('只有自动选路模式接收自由文本问题')
-    if focus in ('agent','auto') and not q.strip():
+    if focus not in ('agent','auto','team') and q.strip():
+        raise ValueError('请选择协作投研、多轮投研或单次问题分类后再填写问题')
+    if focus in ('agent','auto','team') and not q.strip():
         raise ValueError('请填写比较问题')
     if any(ord(c)<32 for c in q) or re.search('荐股|下单|买入|卖出|预测|估值|股价|持仓|涨跌|季度|季报|单季|现金流|负债|扣非|净利率|环比|截至|截止|哪.*值得买',q):
         raise ValueError('仅支持所选年度的经营比较、毛利率与风险，不处理投资建议、季度或预测')
     if any(n in q and n not in names for n in companies) or any(int(a)!=y for a in re.findall(r'20\d\d',q)):
         raise ValueError('问题与所选公司或报告年度不一致')
-    if focus in ('agent','auto') and not re.search('对比|比较|营收|营业收入|成本|归母|毛利|风险|经营|增收|利润',q):
+    if focus in ('agent','auto','team') and not re.search('对比|比较|营收|营业收入|成本|归母|毛利|风险|经营|增收|利润',q):
         raise ValueError('请明确要比较的内容，例如“哪家毛利率更高？”')
     return dict(companies=names,year=y,as_of=day,focus=focus,question=q.strip())
 
@@ -98,6 +98,7 @@ class State(TypedDict, total=False):
     screening: bool
     risks: bool
     external: bool
+    local_only: bool
     targets: list
     missing: list
     first_topic: str
@@ -113,7 +114,7 @@ def plan(state):
     req=state['request']
     q=req['question']
     iterative=req['focus']=='agent'
-    external=iterative and planner.configured()
+    external=iterative and not state.get('local_only') and planner.configured()
     if iterative:
         mode=rule_mode(q)
         method='多轮工具规划' if external else '本地工具规划'
@@ -232,7 +233,10 @@ def execute(state):
             elif name=='search_risks':
                 query=state['request']['question']
                 if state['mode']=='full' and '风险' in query:
-                    query=re.split(r'[，,；;。]|以及|并分析|并比较|和|与',query.split('风险',1)[0])[-1]+'风险'
+                    before,_,suffix=query.partition('风险')
+                    query=re.split(r'[，,；;。]|以及|并分析|并比较|和|与',before)[-1]+'风险'
+                    if re.match(r'^\s*[：:]',suffix):
+                        query+=re.split(r'[，,；;。？?]',suffix)[0]
                 terms,generic=retrieval.risk_query(query,state['request']['companies'])
                 lines,info=retrieval.retrieve(db,rid,source,'风险因素',terms,
                                                include_all=generic,revision=state['revision'])
@@ -320,6 +324,11 @@ def publish(state):
         matched=[i for i in items if i['evidence']]
         summary=('找到相关风险披露：'+'、'.join(i['company'] for i in matched)+'。不根据披露段落数量评定风险高低。'
                  if matched else '所选公司中没有找到可引用的对应风险段落。这不代表风险不存在。')
+    elif len(items)==1:
+        item=items[0]
+        margin=item['metrics'].get('毛利率')
+        summary=(f"{item['company']}：本期毛利率 {margin['current']}，变动 {margin['change']} [{', '.join(margin['refs'])}]"
+                 if valid else '该企业本期没有可比的毛利率数据。')
     elif len(valid)!=len(items):
         summary='部分公司无可比数据，不对全组排名。'
     else:
@@ -393,11 +402,14 @@ def graph():
     return flow.compile()
 
 
-def run(request,snapshot,revision,runtime='python'):
-    request=validate(request,{r['company'] for r in snapshot})
-    state=State(request=request,snapshot=snapshot,revision=revision,runtime=runtime)
+def run(request,snapshot,revision,runtime='python',*,followup=False):
+    request=validate(request,{r['company'] for r in snapshot},followup=followup)
+    state=State(request=request,snapshot=snapshot,revision=revision,runtime=runtime,local_only=followup)
     with localcontext() as ctx:
         ctx.prec=64
+        if request['focus']=='team':
+            from research import team
+            return team.run(state)
         if runtime=='langgraph':
             return graph().invoke(state,config={'recursion_limit':16})['result']
         if runtime!='python':
@@ -411,8 +423,14 @@ def run(request,snapshot,revision,runtime='python'):
 
 def render(report):
     r=report['request']
-    lines=['FinSight | '+FOCUS[report['mode']],f"{r['year']} 年报，信息截止 {r['as_of']}",
+    title=('协作投研 · ' if 'collaboration' in report else '')+FOCUS[report['mode']]
+    lines=['FinSight | '+title,f"{r['year']} 年报，信息截止 {r['as_of']}",
            '批次 '+report['revision'], report['warning'],r['question'],report['summary']]
+    if 'context' in report:
+        frame=report['context']
+        lines[4:5]=[f"追问第 {frame['turn']} 轮：{frame['original']}",'研究主题：'+r['question'],
+                    frame['reason']+'：'+'、'.join(r['companies']),'上轮报告：'+frame['parent'],
+                    '沿用原始批次与截止日，本轮重新取证。']
     for i in report['items']:
         lines.extend(['',i['company']+'  '+i.get('version','')+'  '+i.get('disclosed','')])
         for k,m in i['metrics'].items():
@@ -425,6 +443,19 @@ def render(report):
             if 'match' in e:
                 match=e['match']
                 lines.append(f"   片段 {match['start']+1}–{match['end']} 字 · 排名 {match['ranks']} · RRF {match['rrf']:.6f}")
+    if 'collaboration' in report:
+        c=report['collaboration']
+        companies={i['tag']:i['company'] for i in report['items']}
+        lines.extend(['',f"协作投研 / 分工与复核 / {c['review_rounds']} 轮复核，{c['checks']} 项指标，保留 {c['citations']} 条依据"])
+        for row in c['timeline']:
+            phase=row['phase']
+            parallel=' 并行' if phase in c['parallel_phases'] else ''
+            scope='、'.join(companies[t] for t in row['companies']) or '无可用报告'
+            lines.append(f"阶段 {phase+1}{parallel}｜{row['label']}｜{scope}｜{row['detail']}")
+            if row.get('retry_targets'):
+                lines.append('   待补查：'+'、'.join(companies[t] for t in row['retry_targets']))
+        for x in c['conflicts']:
+            lines.append(f"隔离记录：{companies[x['tag']]} 第 {x['page']} 页 {x['cell']}：{x['reason']}")
     if 'execution' in report:
         audit=report['execution']
         lines.extend(['',f"工具记录 / {audit['strategy']} / 多轮规划请求 {audit['model_calls']} 次"])

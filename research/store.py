@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ingest import parse_book
 from research.engine import validate
+from research.context import resolve, MAX_DEPTH
 from research.supplements import attach
 from research.planner import configured, MAX_ROUNDS
 
@@ -21,6 +22,16 @@ DDL = (
         result TEXT, error TEXT, finished DOUBLE PRECISION)''',
     'CREATE INDEX IF NOT EXISTS runs_queue ON runs(state, created)',
     'CREATE INDEX IF NOT EXISTS runs_history ON runs(created DESC)',
+    '''CREATE TABLE IF NOT EXISTS research_turns (
+        run_id TEXT PRIMARY KEY REFERENCES runs(id), parent_id TEXT NOT NULL REFERENCES runs(id),
+        root_id TEXT NOT NULL REFERENCES runs(id), frame TEXT NOT NULL, token TEXT UNIQUE)''',
+    'CREATE INDEX IF NOT EXISTS turn_parent ON research_turns(parent_id)',
+    '''CREATE TABLE IF NOT EXISTS company_runs (
+        run_id TEXT NOT NULL REFERENCES runs(id), company TEXT NOT NULL, created DOUBLE PRECISION NOT NULL,
+        PRIMARY KEY(run_id,company))''',
+    'CREATE INDEX IF NOT EXISTS company_recent ON company_runs(company,created DESC)',
+    '''CREATE TABLE IF NOT EXISTS research_notes (
+        company TEXT PRIMARY KEY, note TEXT NOT NULL, stamp TEXT NOT NULL, updated DOUBLE PRECISION NOT NULL)''',
 )
 
 
@@ -66,6 +77,22 @@ class Store:
                 sql('SELECT pg_advisory_xact_lock(8826101)')
             for stmt in DDL:
                 sql(stmt)
+            # Idempotently index pre-V5 runs without changing any immutable report or job.
+            cursor=''
+            while True:
+                rows=sql('''SELECT id,request,created FROM runs r WHERE r.id>? AND NOT EXISTS
+                         (SELECT 1 FROM company_runs c WHERE c.run_id=r.id) ORDER BY r.id LIMIT 100''',(cursor,)).fetchall()
+                if not rows:
+                    break
+                for row in rows:
+                    self._index(sql,row['id'],json.loads(row['request']),row['created'])
+                cursor=rows[-1]['id']
+
+    @staticmethod
+    def _index(sql,key,data,created):
+        for company in data['companies']:
+            sql('INSERT INTO company_runs(run_id,company,created) VALUES(?,?,?) ON CONFLICT DO NOTHING',
+                (key,company,created))
 
     def ingest(self,path,initial=False):
         path=Path(path)
@@ -118,13 +145,16 @@ class Store:
                 raise Conflict('工作簿已更新，请刷新页面并核对选项')
             data=validate(data,{r['company'] for r in json.loads(batch['payload'])})
             key=uuid.uuid4().hex
+            created=time.time()
             sql('''INSERT INTO runs(id,idem,revision,request,state,created) VALUES(?,?,?,?,?,?)
-                   ON CONFLICT(idem) DO NOTHING''',(key,idem,batch['revision'],encode(data),'queued',time.time()))
+                   ON CONFLICT(idem) DO NOTHING''',(key,idem,batch['revision'],encode(data),'queued',created))
             if idem:
                 row=sql('SELECT id,request FROM runs WHERE idem=?',(idem,)).fetchone()
                 if row['request']!=encode(data):
                     raise Conflict('幂等键已用于不同任务')
-                key=row['id']
+                if row['id']!=key:
+                    return row['id']
+            self._index(sql,key,data,created)
             return key
 
     def claim(self,seconds=120):
@@ -141,7 +171,9 @@ class Store:
             sql("UPDATE runs SET owner=?, lease=?,state='running',attempts=attempts+1 WHERE id=?",
                 (owner,now+seconds,row['id']))
             snap=sql('SELECT payload FROM batches WHERE revision=?',(row['revision'],)).fetchone()
-            return dict(id=row['id'],owner=owner,request=json.loads(row['request']),revision=row['revision'],snapshot=json.loads(snap['payload']))
+            turn=sql('SELECT frame FROM research_turns WHERE run_id=?',(row['id'],)).fetchone()
+            return dict(id=row['id'],owner=owner,request=json.loads(row['request']),revision=row['revision'],
+                        snapshot=json.loads(snap['payload']),context=json.loads(turn['frame']) if turn else None)
 
     def finish(self,job,result=None,error=None):
         with self.tx(True) as sql:
@@ -161,3 +193,113 @@ class Store:
         with self.tx() as sql:
             rows=sql('SELECT id,revision,request,state,created FROM runs ORDER BY created DESC LIMIT 25').fetchall()
             return [dict(dict(r),request=json.loads(r['request'])) for r in rows]
+
+    def follow(self,parent_id,body,idem=None,*,preview=False):
+        """Branch from a completed job. Only the server determines batch, time and company scope."""
+        if not isinstance(body,dict) or set(body)!={'question'}:
+            raise ValueError('追问只能包含 question')
+        if idem is not None and (not isinstance(idem,str) or not 1<=len(idem)<=100):
+            raise ValueError('幂等键长度须为 1 至 100')
+        with self.tx(not preview) as sql:
+            row=sql('''SELECT r.id,r.revision,r.state,r.request,r.result,t.frame,b.payload FROM runs r
+                       JOIN batches b ON b.revision=r.revision LEFT JOIN research_turns t ON t.run_id=r.id
+                       WHERE r.id=?''',(parent_id,)).fetchone()
+            if not row:
+                raise LookupError('未找到原报告')
+            if row['state']!='done':
+                raise Conflict('请等待原报告成功生成后再追问')
+            parent=dict(row,request=json.loads(row['request']),result=json.loads(row['result']))
+            prior=json.loads(row['frame']) if row['frame'] else None
+            data,frame=resolve(parent,prior,body['question'],json.loads(row['payload']))
+            if preview:
+                return dict(request=data,revision=row['revision'],turn=frame['turn'],reason=frame['reason'],
+                            inherited_topic=frame['inherited_topic'])
+            key=uuid.uuid4().hex;created=time.time()
+            sql('INSERT INTO runs(id,revision,request,state,created) VALUES(?,?,?,?,?)',
+                (key,row['revision'],encode(data),'queued',created))
+            inserted=sql('''INSERT INTO research_turns(run_id,parent_id,root_id,frame,token)
+                            VALUES(?,?,?,?,?) ON CONFLICT(token) DO NOTHING''',
+                         (key,parent_id,frame['root'],encode(frame),idem))
+            if not inserted.rowcount:
+                old=sql('SELECT run_id,frame FROM research_turns WHERE token=?',(idem,)).fetchone()
+                if old['frame']!=encode(frame):
+                    raise Conflict('幂等键已用于另一条追问')
+                # This uncommitted provisional row is invisible to workers.
+                sql('DELETE FROM runs WHERE id=?',(key,))
+                return old['run_id']
+            self._index(sql,key,data,created)
+            return key
+
+    def thread(self,key):
+        """Read just this ancestry and its direct children; siblings never enter a model request."""
+        def describe(row):
+            req=json.loads(row['request'])
+            frame=json.loads(row['frame']) if row['frame'] else None
+            return dict(id=row['id'],state=row['state'],created=row['created'],year=req['year'],
+                        companies=req['companies'],focus=req['focus'],turn=frame['turn'] if frame else 1,
+                        question=frame['original'] if frame else req['question'])
+        with self.tx() as sql:
+            path=[]; cursor=key
+            while cursor and len(path)<MAX_DEPTH:
+                row=sql('''SELECT r.id,r.request,r.created,r.state,t.parent_id,t.frame FROM runs r
+                           LEFT JOIN research_turns t ON t.run_id=r.id WHERE r.id=?''',(cursor,)).fetchone()
+                if not row:
+                    raise LookupError('未找到原报告')
+                path.append(describe(row));cursor=row['parent_id']
+            if cursor:
+                raise Conflict('对话链异常，无法恢复')
+            children=sql('''SELECT r.id,r.request,r.created,r.state,t.frame FROM research_turns t
+                            JOIN runs r ON r.id=t.run_id WHERE t.parent_id=? ORDER BY r.created DESC LIMIT 25''',
+                         (key,)).fetchall()
+            return dict(path=path[::-1],children=[describe(row) for row in children])
+
+    def tracked(self):
+        with self.tx() as sql:
+            return [r['company'] for r in sql('SELECT company FROM research_notes ORDER BY updated DESC').fetchall()]
+
+    def profile(self,company):
+        if not isinstance(company,str) or not company:
+            raise ValueError('请选择一家企业')
+        with self.tx() as sql:
+            note=sql('SELECT note,stamp,updated FROM research_notes WHERE company=?',(company,)).fetchone()
+            rows=sql('''SELECT r.id,r.created,r.request,r.revision,r.result FROM company_runs c
+                        JOIN runs r ON r.id=c.run_id WHERE c.company=? AND r.state='done'
+                        ORDER BY c.created DESC LIMIT 20''',(company,)).fetchall()
+            if not note and not rows:
+                current=sql('SELECT b.payload FROM batches b JOIN active_batch a ON a.revision=b.revision').fetchone()
+                if not current or company not in {r['company'] for r in json.loads(current['payload'])}:
+                    raise LookupError('没有该企业的研究档案')
+            entries=[]
+            for row in rows:
+                result=json.loads(row['result']);req=result['request']
+                item=next(i for i in result['items'] if i['company']==company)
+                entries.append(dict(id=row['id'],year=req['year'],as_of=req['as_of'],created=row['created'],
+                    revision=row['revision'],mode=result['mode'],status=item['status'],version=item.get('version'),
+                    disclosed=item.get('disclosed'),margin=item['metrics'].get('毛利率'),
+                    risks=[e['id'] for e in item['evidence'] if e['section']=='风险因素'],gaps=item['gaps']))
+            return dict(company=company,entries=entries,**(dict(note) if note else dict(note='',stamp='',updated=None)))
+
+    def save_note(self,body):
+        # Notes are user preferences only. No path from this table to the planner or reports.
+        if not isinstance(body,dict) or set(body)!={'company','note','stamp'} or not all(isinstance(s,str) for s in body.values()):
+            raise ValueError('请提交企业、关注备注和版本')
+        company,note,stamp=body['company'],body['note'].strip(),body['stamp']
+        if not company or len(note)>500 or any(ord(c)<32 and c!='\n' for c in note):
+            raise ValueError('请填写不超过 500 字的关注备注')
+        with self.tx(True) as sql:
+            current=sql('SELECT b.payload FROM batches b JOIN active_batch a ON a.revision=b.revision').fetchone()
+            known=current and company in {r['company'] for r in json.loads(current['payload'])}
+            if not known and not sql('SELECT 1 FROM company_runs WHERE company=? LIMIT 1',(company,)).fetchone() and not sql('SELECT 1 FROM research_notes WHERE company=?',(company,)).fetchone():
+                raise LookupError('未找到企业')
+            version=uuid.uuid4().hex
+            if not note:
+                changed=sql('DELETE FROM research_notes WHERE company=? AND stamp=?',(company,stamp))
+            elif stamp:
+                changed=sql('UPDATE research_notes SET note=?,stamp=?,updated=? WHERE company=? AND stamp=?',
+                            (note,version,time.time(),company,stamp))
+            else:
+                changed=sql('INSERT INTO research_notes(company,note,stamp,updated) VALUES(?,?,?,?) ON CONFLICT DO NOTHING',
+                            (company,note,version,time.time()))
+            if not changed.rowcount:
+                raise Conflict('备注已被修改或删除，请重新打开档案再编辑')
+        return dict(company=company,note=note,stamp=version if note else '')

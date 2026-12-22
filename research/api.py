@@ -29,7 +29,7 @@ async def lifespan(app):
     yield
 
 
-app=FastAPI(title='FinSight Research',version='3.0',lifespan=lifespan,docs_url=None,redoc_url=None)
+app=FastAPI(title='FinSight Research',version='5.0',lifespan=lifespan,docs_url=None,redoc_url=None)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=['localhost','127.0.0.1','testserver'])
 
 
@@ -97,7 +97,7 @@ class ResearchRequest(BaseModel):
     companies:list[str]=Field(min_length=2,max_length=6)
     year:int
     as_of:str
-    focus:str=Field(default='full',pattern='^(full|risk|margin|auto|agent)$',description='agent: bounded multi-turn tools; auto: one-shot classifier')
+    focus:str=Field(default='full',pattern='^(full|risk|margin|auto|agent|team)$',description='team: scoped parallel analysis and review; agent: bounded multi-turn tools; auto: one-shot classifier')
     question:str=Field(default='',max_length=240)
 
 
@@ -144,3 +144,45 @@ def download(key:UUID):
     if task['state']!='done':
         raise Conflict('报告尚未完成')
     return PlainTextResponse(render(task['result']),headers={'Content-Disposition':f'attachment; filename="FinSight-{key.hex[:10]}.txt"'})
+
+
+class FollowUp(BaseModel):
+    model_config=ConfigDict(extra='forbid',strict=True)
+    question:str=Field(min_length=1,max_length=240)
+
+
+class Note(BaseModel):
+    model_config=ConfigDict(extra='forbid',strict=True)
+    company:str
+    note:str=Field(max_length=500)
+    stamp:str
+
+
+@app.get('/v1/runs/{key}/thread')
+def thread(key:UUID):
+    return store.thread(key.hex)
+
+
+@app.post('/v1/runs/{key}/preview')
+def preview(key:UUID,body:FollowUp):
+    return store.follow(key.hex,body.model_dump(),preview=True)
+
+
+@app.post('/v1/runs/{key}/follow',status_code=202)
+def follow(key:UUID,body:FollowUp,idempotency_key:str|None=Header(default=None)):
+    return {'id':store.follow(key.hex,body.model_dump(),idempotency_key)}
+
+
+@app.get('/v1/profiles')
+def profiles():
+    return store.tracked()
+
+
+@app.get('/v1/profile')
+def profile(company:str):
+    return store.profile(company)
+
+
+@app.post('/v1/notes')
+def save_note(body:Note):
+    return store.save_note(body.model_dump())

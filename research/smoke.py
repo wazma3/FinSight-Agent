@@ -62,6 +62,42 @@ def check():
         assert audit['steps'][0]['tool']=='compare_metrics'
         assert len(audit['steps'])<=meta['agent_max_rounds']
         print('PASS: offline multi-turn workflow through LangGraph')
+        body.update(focus='team',question='比较经营表现和风险')
+        team_key=call('/v1/runs',body,{'X-Revision':meta['revision']})['id']
+        route='/v1/runs/'+team_key
+        for _ in range(600):
+            record=call(route)
+            if record['state'] in ('done','failed'):
+                break
+            time.sleep(0.5)
+        assert record['state']=='done',record['state']
+        report=record['result'];team=report['collaboration']
+        assert report['runtime']=='langgraph' and report['version']=='research-v4.0'
+        assert team['parallel_phases']==[1] and team['review_rounds'] in (1,2)
+        assert [row['role'] for row in team['timeline'][-2:]]==['critic','report']
+        assert team['citations']==sum(len(i['evidence']) for i in report['items'])
+        assert '分工与复核' in call(route+'/report') and call(route)['result']==report
+        print('PASS: parallel team, independent review and export through LangGraph')
+    # Follow-ups always resolve locally and never send previous questions to a provider.
+    route='/v1/runs/'+key
+    follow={'question':'全组毛利率呢？'}
+    preview=call(route+'/preview',follow)
+    assert preview['request']['companies']==body['companies'] and preview['revision']==meta['revision']
+    token={'Idempotency-Key':uuid.uuid4().hex}
+    child=call(route+'/follow',follow,token)['id']
+    assert call(route+'/follow',follow,token)['id']==child
+    for _ in range(600):
+        record=call('/v1/runs/'+child)
+        if record['state'] in ('done','failed'):
+            break
+        time.sleep(0.5)
+    assert record['state']=='done',record['state']
+    result=record['result']
+    assert result['context']['parent']==key and result['execution']['model_calls']==0
+    assert result['version']=='research-v5.0' and result['runtime']=='langgraph'
+    assert [r['id'] for r in call('/v1/runs/'+child+'/thread')['path']]==[key,child]
+    assert '追问第 2 轮' in call('/v1/runs/'+child+'/report')
+    print('PASS: pinned follow-up and persisted conversation branch',child)
     print('PASS: database, API, worker, LangGraph, citations, replay and export',key)
 
 
