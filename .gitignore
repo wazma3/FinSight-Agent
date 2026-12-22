@@ -1,0 +1,26 @@
+# Local authentication and settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python and local data
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.sqlite*
+*.db
+*.log
+
+# Editors and Office lock files
+.vscode/
+.idea/
+~$*
+.~lock.*#
+Thumbs.db
+.DS_Store
